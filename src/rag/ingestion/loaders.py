@@ -44,6 +44,7 @@ def load_file(path):
         "version": version.group(1) if version else None,
         "last_updated": updated.group(1) if updated else None,
         "source_path": str(path),
+        "source": path.name,          # file name, shown in citations
         "pages": pages,
     }
 

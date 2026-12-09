@@ -41,10 +41,11 @@ src/rag/generation/    answerer.py (grounded answer + citations)
 src/api/main.py        FastAPI app: /health, /ask, /upload
 ui/app.py              Streamlit chat UI
 scripts/               ingest.py, ask.py, run_eval.py
-tests/                 63 automated tests (no OpenAI calls)
+tests/                 66 automated tests (no OpenAI calls)
 data/raw/              your documents
 data/index/            built indexes (created by ingest, not in git)
-data/eval/             evaluation questions and results
+data/eval/             evaluation questions, results and metrics
+EVALUATION.md          evaluation report
 ```
 
 ## Setup
@@ -144,9 +145,42 @@ below for that.
 python scripts/run_eval.py
 ```
 
-Runs the questions in `data/eval/eval_questions.csv` against the real pipeline (this calls
-OpenAI), compares BM25 only, vector only, hybrid, and hybrid + rerank, and writes
-`data/eval/eval_results.csv`.
+Runs the 20 labelled questions in `data/eval/eval_questions.csv` against the real pipeline
+(this calls OpenAI). It measures:
+
+- **retrieval**: Recall@5 and MRR for BM25 only, vector only, hybrid, and hybrid + rerank;
+- **status**: did the system answer, flag a conflict, ask for clarification or say not found, as expected;
+- **citations**: does the answer cite a right document;
+- **groundedness**: an LLM judge checks that every claim is supported by the cited passages.
+
+Latest run: hybrid Recall@5 1.00 and MRR 1.00, status 20/20, citations 15/15, grounded 15/15.
+The full report, with five worked examples, failure cases and limitations, is in
+[EVALUATION.md](EVALUATION.md).
+
+## Assumptions and design trade-offs
+
+**Assumptions**
+
+- Documents are in English and contain real text (no scanned PDFs).
+- A document's id is the first `KB-XXX-000` pattern in its text; its version and date are
+  found with simple regular expressions. Files without these still work, using the file name.
+- The collection is small (tens of documents), so both indexes fit in memory.
+- A newer version does not automatically win. When documents disagree, the user is shown both
+  values with their version and date and decides.
+
+**Trade-offs**
+
+| Choice | Why | Cost |
+|---|---|---|
+| Split at headings, then at 500 characters | Each chunk stays on one topic and keeps its section name for citations | Very short sections become very short chunks |
+| Hybrid search (BM25 + embeddings, merged with RRF) | Keywords catch exact terms like "429" or "SCIM"; embeddings catch paraphrases. RRF needs no tuning | Two indexes to build and keep in sync |
+| LLM reranking of the top 20 | More accurate ordering than either search score | One extra LLM call per question (slower, costs more) |
+| Refuse when the best chunk scores below 4/10 | Unanswerable questions are stopped before the answer step, so nothing can be made up | The threshold is hand-picked; a related passage can still score high |
+| The LLM decides the status (answer / conflict / clarify / not found) | No hand-written rules for detecting conflicts or vague questions | Depends on the prompt; ambiguous questions are the least stable case |
+| Citation markers `[0]` in the answer | Every sentence points to the passage that supports it | Relies on the LLM numbering correctly; the evaluation checks this |
+| Chroma on local disk + a pickle file for BM25 | No database server to run; easy to set up and explain | One API process only; not suited to large collections |
+| BM25 is rebuilt on every upload | Simple and always correct | Slower as the collection grows |
+| gpt-4o-mini for reranking and answering | Cheap and fast enough for a prototype | A larger model would likely handle ambiguity better |
 
 ## Docker
 

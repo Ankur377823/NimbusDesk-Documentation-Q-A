@@ -43,7 +43,8 @@ def fake_openai(reply):
 
 def make_chunk(n, score=None):
     """A small hand-made chunk, for tests that do not need the real documents."""
-    chunk = {"chunk_id": f"DOC::{n}", "doc_id": "DOC", "section": f"Section {n}", "page": None,
+    chunk = {"chunk_id": f"DOC::{n}", "doc_id": "DOC", "title": "doc", "source": "doc.md",
+             "section": f"Section {n}", "page": None,
              "version": "1.0", "last_updated": "2026-01-01", "text": f"passage number {n}"}
     if score is not None:
         chunk["rerank_score"] = score
@@ -136,6 +137,8 @@ def test_chunks_copy_the_document_metadata():
         assert chunk["doc_id"] == "KB-ACC-001"
         assert chunk["version"] == "3.1"
         assert chunk["last_updated"] == "2026-03-10"
+        assert chunk["title"] == "01_account_access_guide"
+        assert chunk["source"] == "01_account_access_guide.md"
 
 
 def test_chunks_are_split_at_headings():
@@ -151,7 +154,7 @@ def test_pdf_chunks_remember_their_page():
 
 
 def test_long_section_is_split_into_several_chunks():
-    doc = {"doc_id": "LONG", "version": None, "last_updated": None,
+    doc = {"doc_id": "LONG", "title": "long", "source": "long.md", "version": None, "last_updated": None,
            "pages": [(None, "# Big section\n" + "word " * 400)]}
     chunks = chunk_document(doc)
     assert len(chunks) > 1
@@ -159,8 +162,28 @@ def test_long_section_is_split_into_several_chunks():
     assert [c["chunk_id"] for c in chunks] == [f"LONG::{i}" for i in range(len(chunks))]
 
 
+def test_all_caps_lines_in_text_files_are_headings():
+    doc = load_file("tests/fixtures/raw/03_usage_limits_v3.0.txt")
+    sections = [c["section"] for c in chunk_document(doc)]
+    assert "API RATE LIMITS" in sections
+    assert "WEBHOOKS" in sections
+
+
+def test_numbered_lines_in_pdfs_are_headings():
+    doc = load_file("tests/fixtures/raw/06_security_policy_v2.pdf")
+    sections = [c["section"] for c in chunk_document(doc)]
+    assert "1. Password reset" in sections
+    assert "4. Incident response" in sections
+
+
+def test_numbered_list_in_markdown_is_not_a_heading():
+    doc = {"doc_id": "MD", "title": "md", "source": "md.md", "version": None, "last_updated": None,
+           "pages": [(None, "# Setup\n1. Open Settings\n2. Click Save")]}
+    assert [c["section"] for c in chunk_document(doc)] == ["Setup"]
+
+
 def test_text_without_headings_has_empty_section():
-    doc = {"doc_id": "PLAIN", "version": None, "last_updated": None,
+    doc = {"doc_id": "PLAIN", "title": "plain", "source": "plain.txt", "version": None, "last_updated": None,
            "pages": [(None, "no headings here")]}
     assert chunk_document(doc)[0]["section"] == ""
 
@@ -323,8 +346,9 @@ def test_answer_has_citations_for_the_passages_used(monkeypatch):
     assert result["answer"] == "It is 42."
     assert result["confidence"] == 0.9
     assert result["citations"] == [{
+        "number": 1, "title": "doc", "source": "doc.md",
         "chunk_id": "DOC::1", "doc_id": "DOC", "section": "Section 1", "page": None,
-        "version": "1.0", "excerpt": "passage number 1",
+        "version": "1.0", "last_updated": "2026-01-01", "excerpt": "passage number 1",
     }]
 
 
@@ -373,6 +397,7 @@ def test_llm_sees_the_question_and_each_passage_with_its_version(monkeypatch):
     answerer.answer_question("What changed?", [make_chunk(0, score=9)])
     system, user = client.calls[0]["messages"]
     assert system == {"role": "system", "content": answerer.SYSTEM_PROMPT}
+    assert "square brackets" in answerer.SYSTEM_PROMPT        # the LLM is told to mark each claim
     assert "Question: What changed?" in user["content"]
     assert "[0] (doc DOC, version 1.0, updated 2026-01-01, section: Section 0)" in user["content"]
     assert "passage number 0" in user["content"]
@@ -401,6 +426,7 @@ def test_ask_returns_a_grounded_answer(monkeypatch):
     assert body["confidence"] == 0.9
     assert len(body["citations"]) == 1
     cited = body["citations"][0]
+    assert cited["number"] == 0 and cited["source"] and cited["title"]
     assert cited["chunk_id"] in hybrid.chunk_by_id                      # a real chunk from the index
     assert cited["excerpt"] == hybrid.chunk_by_id[cited["chunk_id"]]["text"]
 

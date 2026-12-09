@@ -1,16 +1,18 @@
 # scripts/run_eval.py  -  run: python scripts/run_eval.py
 import csv
+import json
 import re
 import sys
 
 sys.path.insert(0, "src")
 
-from rag.generation.answerer import answer_question
+from rag.generation.answerer import LLM_MODEL, answer_question, client
 from rag.retrieval.hybrid import bm25_search, chunk_by_id, hybrid_search, vector_search
 from rag.retrieval.reranker import rerank
 
 QUESTIONS_FILE = "data/eval/eval_questions.csv"
 RESULTS_FILE = "data/eval/eval_results.csv"
+METRICS_FILE = "data/eval/eval_metrics.csv"
 K = 5                                        # we measure "is a right document in the top 5?"
 
 # What the system should reply for each type of question
@@ -50,6 +52,31 @@ def average(values):
     return sum(values) / len(values) if values else 0
 
 
+def is_grounded(answer, citations):
+    """Ask the LLM to act as a judge: is every claim in the answer supported by the cited excerpts?"""
+    excerpts = "\n\n".join(
+        f"[{c['number']}] (doc {c['doc_id']}, version {c['version']}, updated {c['last_updated']})\n{c['excerpt']}"
+        for c in citations
+    )
+    prompt = f"""Answer:
+{answer}
+
+Cited passages:
+{excerpts}
+
+Is EVERY factual claim in the answer supported by the cited passages?
+The answer is allowed to say that two passages disagree: that is grounded
+as long as each value it reports appears in one of the passages.
+Reply in JSON: {{"grounded": true or false, "unsupported": "the unsupported claim, or empty"}}"""
+    response = client.chat.completions.create(
+        model=LLM_MODEL,
+        temperature=0,
+        response_format={"type": "json_object"},
+        messages=[{"role": "user", "content": prompt}],
+    )
+    return json.loads(response.choices[0].message.content).get("grounded") is True
+
+
 # ---------- load the questions ----------
 with open(QUESTIONS_FILE, newline="", encoding="utf-8") as f:
     questions = list(csv.DictReader(f))
@@ -82,10 +109,19 @@ for q in questions:
             recalls[mode].append(recall_at_k(ranked[mode], relevant))
             rrs[mode].append(reciprocal_rank(ranked[mode], relevant))
 
+    # ---- answer quality (only when the system gave an answer with citations) ----
+    citation_ok = grounded = ""
+    if result["citations"]:
+        cited_docs = {c["doc_id"] for c in result["citations"]}
+        if relevant:
+            citation_ok = bool(cited_docs & relevant)       # did it cite a right document?
+        grounded = is_grounded(result["answer"], result["citations"])
+
     rows.append({
         "id": q["id"], "type": q["type"], "question": question,
         "expected": expected, "got": result["status"],
         "ok": result["status"] == expected,
+        "citation_ok": citation_ok, "grounded": grounded,
         "best_rerank_score": best[0]["rerank_score"] if best else 0,
         "answer": result["answer"] or result["clarifying_question"] or "",
     })
@@ -105,6 +141,20 @@ for r in rows:
     if not r["ok"]:
         print(f"  WRONG {r['id']} ({r['type']}): expected {r['expected']}, got {r['got']} | {r['question']}")
 
+print("  by question type:")
+for qtype in EXPECTED_STATUS:
+    of_type = [r for r in rows if r["type"] == qtype]
+    print(f"    {qtype:<13}{sum(r['ok'] for r in of_type)}/{len(of_type)}")
+
+with_citations = [r for r in rows if r["grounded"] != ""]
+checked = [r for r in rows if r["citation_ok"] != ""]
+print(f"\nANSWER QUALITY on {len(with_citations)} answers that have citations")
+print(f"  cites a right document: {sum(r['citation_ok'] for r in checked)}/{len(checked)}")
+print(f"  grounded (LLM judge):   {sum(r['grounded'] for r in with_citations)}/{len(with_citations)}")
+for r in with_citations:
+    if not r["grounded"]:
+        print(f"  NOT GROUNDED {r['id']}: {r['question']}")
+
 # help choose MIN_SCORE: answerable questions should score higher than unanswerable ones
 answerable = [r["best_rerank_score"] for r in rows if r["expected"] in ("answered", "conflict")]
 unanswerable = [r["best_rerank_score"] for r in rows if r["expected"] == "not_found"]
@@ -117,4 +167,11 @@ with open(RESULTS_FILE, "w", newline="", encoding="utf-8") as f:
     writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
     writer.writeheader()
     writer.writerows(rows)
-print(f"\nSaved {RESULTS_FILE}")
+
+with open(METRICS_FILE, "w", newline="", encoding="utf-8") as f:
+    writer = csv.writer(f)
+    writer.writerow(["mode", f"recall_at_{K}", "mrr"])
+    for mode in modes:
+        writer.writerow([mode, round(average(recalls[mode]), 2), round(average(rrs[mode]), 2)])
+
+print(f"\nSaved {RESULTS_FILE} and {METRICS_FILE}")

@@ -94,6 +94,8 @@ def show_result(result):
             for c in citations:
                 where = " · ".join(
                     part for part in [
+                        f"[{c['number']}]" if c.get("number") is not None else "",
+                        c.get("source") or c.get("title"),
                         c.get("doc_id"),
                         c.get("section"),
                         f"version {c['version']}" if c.get("version") else "",

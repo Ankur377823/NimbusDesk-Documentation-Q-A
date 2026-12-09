@@ -1,0 +1,5 @@
+mode,recall_at_5,mrr
+BM25 only,0.97,0.95
+Vector only,1.0,0.95
+Hybrid (RRF),1.0,1.0
+Hybrid + rerank,1.0,1.0
