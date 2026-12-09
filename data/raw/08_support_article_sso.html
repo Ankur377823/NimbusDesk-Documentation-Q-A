@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html><head><title>Setting up SSO with SAML 2.0</title></head>
+<body>
+<h1>Setting up SSO with SAML 2.0</h1>
+<p><em>Article ID: KB-SSO-008 | Applies to: version 3.2 and later | Updated: 2026-02-05</em></p>
+<h2>Availability</h2>
+<p>SSO is available on the <strong>Pro</strong> and <strong>Enterprise</strong> plans. It is not available on Starter.</p>
+<h2>Steps</h2>
+<ol>
+<li>Go to <b>Admin Console &gt; Security &gt; Single Sign-On</b>.</li>
+<li>Copy the ACS URL and Entity ID into your identity provider (Okta, Azure AD, or any SAML 2.0 provider).</li>
+<li>Upload the identity provider metadata XML file.</li>
+<li>Click <b>Test connection</b>, then <b>Enable</b>.</li>
+</ol>
+<h2>Notes</h2>
+<p>The Owner account can always sign in with a password as a fallback. Just-in-time user provisioning is supported; SCIM provisioning is not yet supported.</p>
+<h2>Troubleshooting</h2>
+<p>Error "Invalid assertion" usually means a clock difference of more than 5 minutes between the identity provider and NimbusDesk.</p>
+</body></html>

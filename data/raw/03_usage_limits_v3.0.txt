@@ -1,0 +1,22 @@
+NIMBUSDESK USAGE LIMITS
+Document ID: KB-LIM-003
+Product version: 3.0
+Last updated: 2025-09-15
+
+API RATE LIMITS
+- Starter plan: 100 requests per minute
+- Pro plan: 1,000 requests per minute
+- Enterprise plan: 5,000 requests per minute
+
+When the limit is exceeded the API returns HTTP 429 with a Retry-After header.
+
+STORAGE LIMITS
+- Starter: 50 GB per workspace
+- Pro: 500 GB per workspace
+- Enterprise: 5 TB per workspace (extendable on request)
+
+FILE SIZE
+Maximum single file upload is 100 MB on all plans.
+
+WEBHOOKS
+Each workspace may register up to 10 webhook endpoints.

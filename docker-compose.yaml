@@ -1,0 +1,23 @@
+services:
+  api:
+    build: .
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+    volumes:
+      - ./data:/app/data        # documents and indexes stay on the host, so they survive restarts
+    ports:
+      - "8000:8000"             # remove these two lines on the server, so only the UI can reach the API
+    restart: unless-stopped
+
+  ui:
+    build: .
+    command: ["python", "-m", "streamlit", "run", "ui/app.py",
+              "--server.port", "8501", "--server.address", "0.0.0.0", "--server.headless", "true"]
+    environment:
+      API_URL: http://api:8000
+      APP_PASSWORD: ${APP_PASSWORD}
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
+    restart: unless-stopped

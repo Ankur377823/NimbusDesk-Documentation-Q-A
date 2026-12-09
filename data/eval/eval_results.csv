@@ -1,0 +1,26 @@
+id,type,question,expected,got,ok,best_rerank_score,answer
+Q01,conflict,How long is a password reset link valid?,conflict,conflict,True,10,"There are two different versions regarding the validity of a password reset link: Version 3.1 of document KB-ACC-001, updated on 2026-03-10, states that the reset link expires after 24 hours. In contrast, Version 2.0 of document KB-SEC-006, updated on 2025-06-01, indicates that the reset link expires after 1 hour."
+Q02,conflict,What is the API rate limit for the Pro plan?,conflict,conflict,True,10,"There are two different versions regarding the API rate limit for the Pro plan:
+
+- Version 3.0 (updated 2025-09-15) states that the Pro plan has a rate limit of 1,000 requests per minute.
+- Version 3.2 (updated 2026-01-20) states that the Pro plan's rate limit has been increased to 2,000 requests per minute."
+Q03,direct,What are the password length and complexity rules?,answered,answered,True,10,"Passwords must be at least **12 characters** and include one uppercase letter, one number, and one symbol. Passwords expire every **90 days** for standard workspaces."
+Q04,direct,Can annual plans be refunded?,answered,answered,True,10,"Annual plans can be refunded in full within 14 days of purchase. After 14 days, refunds are prorated only if the cancellation is due to a service outage longer than 48 hours."
+Q05,direct,When does an unpaid workspace become read-only?,answered,answered,True,10,An unpaid workspace becomes read-only after 30 days overdue.
+Q06,paraphrase,What should I do when I get a 429 error?,answered,answered,True,10,You have exceeded your plan's rate limit. Wait for the number of seconds in the Retry-After header and retry with exponential backoff.
+Q07,paraphrase,My team lost the authenticator and the owner cannot log in. How to recover?,answered,answered,True,10,"To recover access after losing the authenticator, the Owner should contact Support with the workspace ID and a signed identity verification form. Recovery may take up to 3 business days."
+Q08,direct,Does NimbusDesk support SSO on the Starter plan?,answered,answered,True,10,NimbusDesk does not support SSO on the Starter plan. SSO is only available on the Pro and Enterprise plans.
+Q09,direct,Is SMS supported for MFA?,answered,answered,True,10,SMS codes are not supported for multi-factor authentication (MFA).
+Q10,conflict,What is the maximum file upload size?,conflict,conflict,True,10,"There are two versions regarding the maximum file upload size:
+1. In version 3.0 (updated 2025-09-15), the maximum single file upload is 100 MB on all plans.
+2. In version 3.2 (updated 2026-01-20), the maximum single file upload is raised to 250 MB on Pro and Enterprise plans, while it remains 100 MB for other plans."
+Q11,direct,Can I change my workspace region later?,answered,answered,True,10,Region cannot be changed after creation.
+Q12,conflict,How many webhook endpoints can I register?,conflict,conflict,True,10,"There are two different versions regarding the number of webhook endpoints that can be registered per workspace. Version 3.0 of document KB-LIM-003 (updated 2025-09-15) states that each workspace may register up to 10 webhook endpoints. However, version 3.2 of document KB-REL-004 (updated 2026-01-20) indicates that the limit has been raised to 25 webhook endpoints per workspace."
+Q13,ambiguous,What is the limit?,needs_clarification,conflict,False,10,"There are conflicting versions regarding the API rate limits. Version 3.0 of document KB-LIM-003 (updated 2025-09-15) states the Pro plan allows 1,000 requests per minute and the Enterprise plan allows 5,000 requests per minute. However, version 3.2 of document KB-REL-004 (updated 2026-01-20) indicates that the Pro plan limit has increased to 2,000 requests per minute and the Enterprise plan limit has increased to 10,000 requests per minute."
+Q14,ambiguous,How long does it take?,needs_clarification,not_found,False,10,How long does it take for what specific process or action?
+Q15,direct,Does NimbusDesk support SCIM provisioning?,answered,answered,True,10,NimbusDesk does not support SCIM provisioning.
+Q16,unanswerable,What is NimbusDesk's refund policy for hardware devices?,not_found,not_found,True,7,NimbusDesk's refund policy for hardware devices is not mentioned in the provided passages.
+Q17,unanswerable,Which programming languages does the official SDK support?,not_found,not_found,True,0,No supporting information found in the documents.
+Q18,unanswerable,What is the CEO's email address?,not_found,not_found,True,0,No supporting information found in the documents.
+Q19,direct,How often are encryption keys rotated?,answered,answered,True,10,Encryption keys are rotated every 12 months.
+Q20,direct,Within how many hours are customers told about a security incident?,answered,answered,True,10,Customers are notified of confirmed security incidents affecting their data within 72 hours of confirmation.

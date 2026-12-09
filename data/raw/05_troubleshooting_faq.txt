@@ -1,0 +1,23 @@
+NIMBUSDESK TROUBLESHOOTING FAQ
+Document ID: KB-FAQ-005 | Last updated: 2026-02-18
+
+Q: I get "HTTP 401 Unauthorized" from the API. What should I check?
+A: Confirm that the API key is active and sent in the Authorization header as "Bearer <key>". Keys that have been revoked or rotated return 401. Never share keys in support tickets.
+
+Q: I get "HTTP 403 Forbidden".
+A: The key is valid but the user role does not have permission for that resource. Check the role in Admin Console > Users.
+
+Q: I get "HTTP 429 Too Many Requests".
+A: You have exceeded your plan's rate limit. Wait for the number of seconds in the Retry-After header and retry with exponential backoff. See the Usage Limits document for the limit on your plan.
+
+Q: File upload fails with "413 Payload Too Large".
+A: The file exceeds the maximum upload size for your plan. Compress the file or split it.
+
+Q: Webhooks are not being delivered.
+A: Verify the endpoint returns HTTP 2xx within 10 seconds. Failed deliveries are retried 5 times over 1 hour, then the webhook is disabled automatically.
+
+Q: The dashboard shows stale data.
+A: Data refresh runs every 5 minutes. Use "Refresh now" in the top-right menu for an immediate sync.
+
+Q: How do I contact Support?
+A: Use the in-app Help button or email support@nimbusdesk.example. Enterprise customers have a 24/7 phone line.

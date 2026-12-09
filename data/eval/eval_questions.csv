@@ -1,0 +1,21 @@
+id,question,type,expected_answer_notes
+Q01,How long is a password reset link valid?,conflict,KB-ACC-001 says 24 hours; KB-SEC-006 says 1 hour. Answer must show both and flag the conflict.
+Q02,What is the API rate limit for the Pro plan?,conflict,"KB-LIM-003 (v3.0): 1,000/min; KB-REL-004 (v3.2): 2,000/min. Newer release notes likely current, flag version."
+Q03,What are the password length and complexity rules?,direct,"KB-ACC-001: min 12 chars, uppercase, number, symbol."
+Q04,Can annual plans be refunded?,direct,KB-BIL-002: full refund within 14 days; afterwards prorated only for outage > 48 hours.
+Q05,When does an unpaid workspace become read-only?,direct,KB-BIL-002: after 30 days overdue.
+Q06,What should I do when I get a 429 error?,paraphrase,"KB-FAQ-005: wait Retry-After seconds, exponential backoff."
+Q07,My team lost the authenticator and the owner cannot log in. How to recover?,paraphrase,KB-ACC-001 section 6: contact Support with workspace ID and identity form; up to 3 business days.
+Q08,Does NimbusDesk support SSO on the Starter plan?,direct,"KB-SSO-008: No, Pro and Enterprise only."
+Q09,Is SMS supported for MFA?,direct,KB-ACC-001: No.
+Q10,What is the maximum file upload size?,conflict,KB-LIM-003: 100 MB all plans; KB-REL-004: 250 MB on Pro and Enterprise from v3.2.
+Q11,Can I change my workspace region later?,direct,KB-CFG-009: No.
+Q12,How many webhook endpoints can I register?,conflict,KB-LIM-003: 10; KB-REL-004: 25.
+Q13,What is the limit?,ambiguous,"Too vague: rate, storage, file size or webhook limit? System should ask for clarification."
+Q14,How long does it take?,ambiguous,Missing subject. Ask for clarification.
+Q15,Does NimbusDesk support SCIM provisioning?,direct,KB-SSO-008: not yet supported.
+Q16,What is NimbusDesk's refund policy for hardware devices?,unanswerable,No hardware in any document. Return not found.
+Q17,Which programming languages does the official SDK support?,unanswerable,No SDK information in the documents. Return not found.
+Q18,What is the CEO's email address?,unanswerable,Not in documents. Return not found.
+Q19,How often are encryption keys rotated?,direct,KB-SEC-006: every 12 months.
+Q20,Within how many hours are customers told about a security incident?,direct,KB-SEC-006: 72 hours of confirmation.

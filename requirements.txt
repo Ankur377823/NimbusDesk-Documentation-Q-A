@@ -1,0 +1,26 @@
+# Install with:  python -m pip install -r requirements.txt
+
+# --- API ---
+fastapi==0.166.0
+uvicorn==0.56.0
+python-multipart==0.0.34      # needed by FastAPI for file uploads
+python-dotenv==1.2.4
+
+# --- RAG pipeline ---
+openai==3.66.0
+chromadb==1.5.9
+rank-bm25==0.2.2
+pypdf==7.3.1
+beautifulsoup4==4.15.0
+langchain-text-splitters==1.2.0
+
+# --- UI ---
+streamlit==1.68.0
+httpx==0.29.0
+
+# --- tests ---
+pytest==9.2.0
+
+# Pinned on purpose: Windows Smart App Control blocks the newest builds of these two
+grpcio==1.71.0
+mmh3==5.1.0
