@@ -1,0 +1,3 @@
+ankur-rag-demo.centralindia.cloudapp.azure.com {
+	reverse_proxy ui:8501
+}

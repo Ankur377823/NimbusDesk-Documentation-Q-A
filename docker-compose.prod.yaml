@@ -1,0 +1,36 @@
+# Server version. Run with:  docker compose -f docker-compose.prod.yaml up -d --build
+# Only Caddy is open to the internet; the API and UI are reachable only inside Docker.
+services:
+  api:
+    build: .
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+
+  ui:
+    build: .
+    command: ["python", "-m", "streamlit", "run", "ui/app.py",
+              "--server.port", "8501", "--server.address", "0.0.0.0", "--server.headless", "true"]
+    environment:
+      API_URL: http://api:8000
+      APP_PASSWORD: ${APP_PASSWORD}
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - ui
+    restart: unless-stopped
+
+volumes:
+  caddy_data:

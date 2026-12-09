@@ -8,3 +8,6 @@ __pycache__/
 
 # built indexes: recreated by scripts/ingest.py
 data/index/
+
+# SSH private keys: never commit
+*.pem
